@@ -17,13 +17,12 @@ export const SocketProvider = ({children} : {children : ReactNode}) => {
     const [socket, setSocket] = useState<WebSocket | null>(null);
 
     useEffect(() => {
-        const token = localStorage.getItem("token")
-        const tempSocketUrl = SOCKET_URL + `?token=${token}`
-
-        const ws = new WebSocket(tempSocketUrl);
+        // The WebSocket connection will automatically send cookies with the request
+        // The backend `ws-backend` is responsible for parsing the cookie and verifying the JWT
+        const ws = new WebSocket(SOCKET_URL);
 
         ws.onopen = () => {
-            console.log("ws.onopen() get called.")
+            console.log("WebSocket connected.")
             setSocket(ws)
         }
 
@@ -32,18 +31,18 @@ export const SocketProvider = ({children} : {children : ReactNode}) => {
         }
 
         ws.onclose = () => {
-            console.log("ws.onclose() get called.")
+            console.log("WebSocket disconnected.")
             setSocket(null)
         }
 
         return () => {
-            console.log("side effects cleaned...")
+            console.log("WebSocket cleanup...")
             ws.close()
         }
     }, [])
 
     useEffect(() => {
-        console.log(socket)
+        console.log("Socket state changed:", socket)
     }, [socket])
 
     return (

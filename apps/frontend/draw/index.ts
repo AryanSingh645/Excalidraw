@@ -64,6 +64,20 @@ export function initDraw(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2
             width: e.clientX - startX,
             height: e.clientY - startY
         })
+        if(socket){
+            console.log("message sent")
+            socket.send(JSON.stringify({
+                message: {
+                    type: "rect",
+                    x: startX,
+                    y: startY,
+                    width: e.clientX - startX,
+                    height: e.clientY - startY
+                },
+                type: CHAT,
+                roomId: 1
+            }))
+        }
     })
 }
 

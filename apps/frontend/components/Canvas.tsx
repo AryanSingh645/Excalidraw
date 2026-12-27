@@ -9,16 +9,16 @@ const Canvas = () => {
     const [existingShapes, setExistingShapes] = useState<Shape[]>([])
 
     const { socket } = useSocket();
-    useEffect(() => {
-        if (socket) {
-            socket.send(
-                JSON.stringify({
-                    type: JOIN_ROOM,
-                    roomId: 1,
-                }),
-            );
-        }
-    }, [socket]);
+    // useEffect(() => {
+    //     if (socket) {
+    //         socket.send(
+    //             JSON.stringify({
+    //                 type: JOIN_ROOM,
+    //                 roomId: 1,
+    //             }),
+    //         );
+    //     }
+    // }, [socket]);
     useEffect(() => {
         if (canvasRef.current) {
             const canvas = canvasRef.current;

@@ -6,10 +6,15 @@ import {CreateRoomSchema, CreateUserSchema, SignInSchema} from "@repo/common/typ
 import {prisma} from "@repo/db/client"
 import bcrypt from "bcrypt"
 import cookieParser from "cookie-parser"
+import cors from "cors"
 
 const app = express()
 app.use(express.json())
 app.use(cookieParser())
+app.use(cors({
+    origin: "http://localhost:3000",
+    credentials: true
+}))
 
 app.get("/", (req, res) => {
     return res.status(201).json({
@@ -162,22 +167,30 @@ app.get("/chats/:roomId", authMiddleware, async(req, res) => {
     }
 })
 
-app.get("/getRoomIdBySlug/:slug", authMiddleware , async(req, res) => {
+app.get("/getRoomIdBySlug/:slug", authMiddleware, async(req, res) => {
     try {
         const slug = req.params.slug?.toString();
-        console.log(req.params.slug, slug)
-        if(!slug){
+        if(!slug || !req.userId){
             return res.status(401).json({
                 success: false,
                 message: "Invalid slug param"
             })
         }
 
-        const room = await prisma.room.findUnique({
+        let room = await prisma.room.findUnique({
             where: {
                 slug
             }
         })
+
+        if(!room){
+            room = await prisma.room.create({
+                data: {
+                    slug,
+                    adminId: req.userId
+                }
+            })
+        }
         return res.status(201).json({
             room,
             success: true
@@ -189,6 +202,21 @@ app.get("/getRoomIdBySlug/:slug", authMiddleware , async(req, res) => {
             success: false
         })
     }
+})
+
+app.post("/signout", (req, res) => {
+    return res
+        .clearCookie("token", {
+            httpOnly: true,
+            secure: false,
+            sameSite: "lax",
+            path: "/"
+        })
+        .status(200)
+        .json({
+            message: "Signed out successfully",
+            success: true
+        })
 })
 
 app.listen(3001, () => {
