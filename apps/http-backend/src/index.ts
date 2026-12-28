@@ -46,10 +46,15 @@ app.post("/signup", async (req, res) => {
             }
         })
 
-        return res.status(201).json({
-            message: "User Registered Successfully",
-            success: true,
-            user
+        const token = jwt.sign({userId: user.id}, JWT_SECRET);
+
+        return res
+            .cookie("token", token, {httpOnly: true, secure: false})
+            .status(201)
+            .json({
+                message: "User Registered Successfully",
+                success: true,
+                user
         })
     } catch (error) {
         console.log(error)
@@ -218,6 +223,13 @@ app.post("/signout", (req, res) => {
             success: true
         })
 })
+
+app.get("/me", authMiddleware, (req, res) => {
+    return res.status(200).json({
+        success: true,
+        userId: req.userId,
+    });
+});
 
 app.listen(3001, () => {
     console.log("Sever Started on localhost:3001")

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { axiosInstance } from "@/utils/axiosInstance";
+import { useSocket } from "@/hooks/useSocket";
 
 export default function SignupPage() {
   const router = useRouter();
@@ -14,6 +15,7 @@ export default function SignupPage() {
   });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const {connect} = useSocket();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -31,6 +33,8 @@ export default function SignupPage() {
       if (data?.success === false) {
         throw new Error(data.message || "Signup failed");
       }
+
+      connect(); // connect to websocket server
 
       // Backend sets token in cookie, redirect to room entry page
       router.push("/room/enter");
