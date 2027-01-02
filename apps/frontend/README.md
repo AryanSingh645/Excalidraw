@@ -30,7 +30,7 @@ Runs on port 3000 by default.
 Create `.env.local`:
 
 ```
-NEXT_PUBLIC_API_BASE=http://localhost:3000
+NEXT_PUBLIC_API_BASE=http://localhost:3001
 ```
 
 ## Project Structure
