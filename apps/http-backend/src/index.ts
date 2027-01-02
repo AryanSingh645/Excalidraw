@@ -12,7 +12,7 @@ const app = express()
 app.use(express.json())
 app.use(cookieParser())
 app.use(cors({
-    origin: "http://localhost:3000",
+    origin: ["http://localhost:3000","http://192.168.29.126:3000"],
     credentials: true
 }))
 
@@ -49,7 +49,7 @@ app.post("/signup", async (req, res) => {
         const token = jwt.sign({userId: user.id}, JWT_SECRET);
 
         return res
-            .cookie("token", token, {httpOnly: true, secure: false})
+            .cookie("token", token, {httpOnly: true, secure: false, sameSite: "lax"})
             .status(201)
             .json({
                 message: "User Registered Successfully",
@@ -102,7 +102,7 @@ app.post("/signin", async (req, res) => {
         const token = jwt.sign({userId: existingUser.id}, JWT_SECRET);
     
         return res
-            .cookie("token", token, {httpOnly: true, secure: false})
+            .cookie("token", token, {httpOnly: true, secure: false, sameSite: "lax"})
             .status(200)
             .json({
                 message: "LoggedIn Successfully !!",
@@ -231,6 +231,6 @@ app.get("/me", authMiddleware, (req, res) => {
     });
 });
 
-app.listen(3001, () => {
+app.listen(3001, '0.0.0.0', () => {
     console.log("Sever Started on localhost:3001")
 })

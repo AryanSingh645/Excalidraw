@@ -2,17 +2,27 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { axiosInstance } from "@/utils/axiosInstance";
 
 export default function Home() {
   const router = useRouter();
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
-    if (token) {
-      router.push("/room/enter");
-    } else {
-      router.push("/signin");
-    }
+    let isMounted = true;
+
+    const checkAuthentication = async () => {
+      try {
+        await axiosInstance.get("/me");
+        if (isMounted) router.replace("/room/enter");
+      } catch {
+        if (isMounted) router.replace("/signin");
+      }
+    };
+
+    void checkAuthentication();
+    return () => {
+      isMounted = false;
+    };
   }, [router]);
 
   return (

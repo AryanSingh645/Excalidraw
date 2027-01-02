@@ -8,39 +8,60 @@ export const authMiddleware = async (
     res: Response,
     next: NextFunction,
 ) => {
+    const authorization = req.headers.authorization;
+    const bearerToken = authorization?.startsWith("Bearer ")
+        ? authorization.slice("Bearer ".length)
+        : undefined;
+    const token = bearerToken || req.cookies?.token;
+
+    if (!token) {
+        return res.status(401).json({
+            message: "Authentication required",
+            success: false,
+        });
+    }
+
+    let userId: string;
     try {
-        const token = req.headers["authorization"] || req.cookies?.token || "";
-
-        console.log("token", token);
-        console.log("cookies", req.cookies);
-        console.log("auth header", req.headers["authorization"]);
-
         const decoded = jwt.verify(token, JWT_SECRET);
-
-        if (decoded) {
-            req.userId = (decoded as JwtPayload)?.userId;
-            const existingUser = await prisma.user.findUnique({
-                where: {
-                    id: req.userId,
-                },
-            });
-            if (!existingUser) {
-                return res.status(404).json({
-                    message: "Invalid User",
-                    success: false,
-                });
-            }
-            next();
-        } else {
-            res.status(403).json({
-                message: "Unauthorized",
+        if (typeof decoded === "string" || typeof decoded.userId !== "string") {
+            return res.status(401).json({
+                message: "Invalid authentication token",
                 success: false,
             });
         }
+        userId = decoded.userId;
     } catch (error) {
-        console.log("Error in authmiddleware:\n", error);
+        if (error instanceof jwt.JsonWebTokenError || error instanceof jwt.TokenExpiredError) {
+            return res.status(401).json({
+                message: "Invalid or expired authentication token",
+                success: false,
+            });
+        }
         res.status(500).json({
-            message: "Internal Sever Error",
+            message: "Internal Server Error",
+            success: false,
+        });
+        return;
+    }
+
+    try {
+        const existingUser = await prisma.user.findUnique({
+            where: { id: userId },
+        });
+
+        if (!existingUser) {
+            return res.status(401).json({
+                message: "Invalid user",
+                success: false,
+            });
+        }
+
+        req.userId = userId;
+        return next();
+    } catch {
+        return res.status(500).json({
+            message: "Internal Server Error",
             success: false,
         });
     }
